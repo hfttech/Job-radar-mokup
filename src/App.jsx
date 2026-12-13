@@ -8,7 +8,7 @@ import HrProfileModal from './components/HrProfileModal';
 import { RADAR_ITEMS } from './data/radarData';
 
 export default function App() {
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
   const [entityFilter, setEntityFilter] = useState('all');
   const [selectedCity, setSelectedCity] = useState('ALL');
   const [workMode, setWorkMode] = useState('ALL');
