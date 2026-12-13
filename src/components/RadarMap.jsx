@@ -4,7 +4,8 @@ import 'leaflet/dist/leaflet.css';
 import { INDIAN_CITIES, COMPANY_PALETTE, generateDeepPinsForCity } from '../data/radarData';
 
 const INDIA_CENTER = [22.5937, 78.9629];
-const INDIA_ZOOM = 5;
+const getInitialIndiaZoom = () =>
+  typeof window !== 'undefined' && window.innerWidth < 768 ? 4.3 : 5;
 
 export default function RadarMap({
   theme,
@@ -27,7 +28,7 @@ export default function RadarMap({
   const clusterLayerRef = useRef(null);
   const spiderLayerRef = useRef(null);
   const markersByIdRef = useRef({});
-  const [zoomLevel, setZoomLevel] = useState(INDIA_ZOOM);
+  const [zoomLevel, setZoomLevel] = useState(getInitialIndiaZoom);
 
   // Bridge popup "View Profile" & "Apply" button clicks to React state
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function RadarMap({
 
     const map = L.map(mapContainerRef.current, {
       center: INDIA_CENTER,
-      zoom: INDIA_ZOOM,
+      zoom: getInitialIndiaZoom(),
       minZoom: 4,
       maxZoom: 16,
       zoomControl: false,
@@ -124,7 +125,7 @@ export default function RadarMap({
     if (!map) return;
 
     if (selectedCity === 'ALL') {
-      map.flyTo(INDIA_CENTER, INDIA_ZOOM, { duration: 0.75 });
+      map.flyTo(INDIA_CENTER, getInitialIndiaZoom(), { duration: 0.75 });
     } else {
       const city = INDIAN_CITIES.find((c) => c.key === selectedCity);
       if (city) {
@@ -378,11 +379,11 @@ export default function RadarMap({
 
       {/* Floating Map Zoom & Reset Controls */}
       <div
-        className={`absolute top-3 z-[500] flex flex-col gap-1.5 transition-all duration-300 ${
-          drawerOpen ? 'right-[356px]' : 'right-3.5'
+        className={`absolute top-3 z-[500] flex flex-col items-end gap-1.5 transition-all duration-300 ${
+          drawerOpen ? 'right-[356px]' : 'right-3'
         }`}
       >
-        <div className="flex flex-col rounded-lg overflow-hidden border border-slate-200 dark:border-[#1E2E4A] bg-white/95 dark:bg-[#0B1220]/90 backdrop-blur-md shadow-md">
+        <div className="w-8 flex flex-col rounded-lg overflow-hidden border border-slate-200 dark:border-[#1E2E4A] bg-white/95 dark:bg-[#0B1220]/90 backdrop-blur-md shadow-md">
           <button
             onClick={() => mapRef.current?.zoomIn()}
             className="w-8 h-8 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-base border-b border-slate-200 dark:border-[#1E2E4A]"
@@ -400,14 +401,14 @@ export default function RadarMap({
         </div>
         <button
           onClick={onResetAllIndia}
-          className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-[#1E2E4A] bg-white/95 dark:bg-[#0B1220]/90 text-slate-700 dark:text-sky-300 hover:border-sky-400 backdrop-blur-md shadow-md transition"
+          className="h-8 px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap border border-slate-200 dark:border-[#1E2E4A] bg-white/95 dark:bg-[#0B1220]/90 text-slate-700 dark:text-sky-300 hover:border-sky-400 backdrop-blur-md shadow-md transition"
         >
           Reset View
         </button>
         {!drawerOpen && (
           <button
             onClick={onOpenDrawer}
-            className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#1D63ED] text-white shadow-md hover:bg-blue-500 transition"
+            className="h-8 px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-[#1D63ED] text-white shadow-md hover:bg-blue-500 transition"
           >
             Open Feed
           </button>
@@ -415,27 +416,21 @@ export default function RadarMap({
       </div>
 
       {/* Bottom-Left Compact Legend Card */}
-      <div className="absolute bottom-3 left-3 z-[500] w-[205px] p-2.5 rounded-xl border border-slate-200 dark:border-[#1B2942] bg-white/95 dark:bg-[#0B1220]/90 backdrop-blur-md shadow-lg text-[11px]">
-        <div className="font-bold text-slate-800 dark:text-slate-100 mb-1.5 flex items-center justify-between">
-          <span>Job Radar Signals</span>
-          <span className="text-[9.5px] font-semibold text-sky-500 dark:text-sky-400">
+      <div className="absolute bottom-3 left-3 z-[500] max-w-[164px] sm:max-w-[196px] p-2 sm:p-2.5 rounded-xl border border-slate-200 dark:border-[#1B2942] bg-white/95 dark:bg-[#0B1220]/90 backdrop-blur-md shadow-lg text-[10px] sm:text-[11px]">
+        <div className="font-bold text-slate-800 dark:text-slate-100 mb-1 flex items-center justify-between gap-2">
+          <span>Job Radar</span>
+          <span className="text-[9px] font-semibold text-sky-500 dark:text-sky-400">
             PAN-INDIA
           </span>
         </div>
-        <div className="space-y-1 text-slate-600 dark:text-slate-300">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-sky-400 ring-2 ring-sky-400/30 shrink-0" />
-            <span>Job cluster (City / Zone)</span>
+        <div className="space-y-0.5 sm:space-y-1 text-slate-600 dark:text-slate-300">
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-sky-400 shrink-0" />
+            <span className="truncate">Job clusters</span>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-emerald-400/30 shrink-0" />
-            <span>HRs / Recruiters</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full border border-sky-400 flex items-center justify-center text-[7px] text-sky-400 font-bold shrink-0">
-              +
-            </span>
-            <span>Click cluster to drill down</span>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+            <span className="truncate">HRs / Recruiters</span>
           </div>
         </div>
       </div>

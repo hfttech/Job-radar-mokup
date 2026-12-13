@@ -16,7 +16,9 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [drawerSearch, setDrawerSearch] = useState('');
   const [viewMode, setViewMode] = useState('map');
-  const [drawerOpen, setDrawerOpen] = useState(true);
+  const [drawerOpen, setDrawerOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
   const [dismissedIds, setDismissedIds] = useState(() => new Set());
   const [appliedJobIds, setAppliedJobIds] = useState(() => new Set());
   const [highlightedItemId, setHighlightedItemId] = useState(null);
@@ -31,6 +33,16 @@ export default function App() {
       root.classList.remove('dark');
     }
   }, [theme]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth < 768) {
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
